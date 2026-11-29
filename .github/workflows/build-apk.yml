@@ -25,6 +25,20 @@ jobs:
           mkdir -p assets
           cp appsrc/assets/icon.png assets/
 
+      - name: Inspecionar cadastro e identificação do usuário
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("mauricio-financas-nome-fixo.html")
+          s=p.read_text(encoding="utf-8")
+          lines=s.splitlines()
+          terms=("Maurício","Mauricio","mauricio","login","senha","usuario","usuário","nome")
+          for i,line in enumerate(lines):
+              low=line.lower()
+              if any(t.lower() in low for t in terms):
+                  print(f"LINHA {i+1}: {line[:1000]}")
+          PY
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
