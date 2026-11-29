@@ -69,33 +69,25 @@ jobs:
               artwork.resize((size,size), Image.Resampling.LANCZOS).save(folder/"ic_launcher.png")
               artwork.resize((size,size), Image.Resampling.LANCZOS).save(folder/"ic_launcher_round.png")
 
-          # Foreground adaptativo: imagem original inteira, sem recortes ou alterações,
-          # apenas reduzida proporcionalmente para caber na zona segura do Android.
+          # Ícone adaptativo: usa a imagem original inteira como camada de fundo,
+          # sem redimensionar, redesenhar ou inserir elementos sobre a arte.
           fg_dir = res / "drawable-nodpi"
           fg_dir.mkdir(parents=True, exist_ok=True)
-          canvas = Image.new("RGBA", (432,432), (0,0,0,0))
-          fitted = artwork.resize((288,288), Image.Resampling.LANCZOS)
-          canvas.alpha_composite(fitted, ((432-288)//2, (432-288)//2))
-          canvas.save(fg_dir/"mauricio_icon_foreground.png")
-
-          values = res / "values"
-          values.mkdir(parents=True, exist_ok=True)
-          (values/"mauricio_icon_colors.xml").write_text(
-              '<?xml version="1.0" encoding="utf-8"?>' + chr(10) +
-              '<resources><color name="mauricio_icon_background">#003F3B</color></resources>' + chr(10),
-              encoding="utf-8")
+          artwork.save(fg_dir/"mauricio_icon_background.png")
+          transparent = Image.new("RGBA", (432,432), (0,0,0,0))
+          transparent.save(fg_dir/"mauricio_icon_foreground.png")
 
           adaptive = res / "mipmap-anydpi-v26"
           adaptive.mkdir(parents=True, exist_ok=True)
           xml = '''<?xml version="1.0" encoding="utf-8"?>
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@color/mauricio_icon_background" />
+              <background android:drawable="@drawable/mauricio_icon_background" />
               <foreground android:drawable="@drawable/mauricio_icon_foreground" />
           </adaptive-icon>
           '''
           (adaptive/"ic_launcher.xml").write_text(xml, encoding="utf-8")
           (adaptive/"ic_launcher_round.xml").write_text(xml, encoding="utf-8")
-          print("Ícone adaptativo Maurício Finanças gerado com a arte oficial.")
+
           PY
           python prepare-icons.py
 
@@ -104,6 +96,7 @@ jobs:
           test -s mauricio-financas-nome-fixo.html
           test -s assets/icon.png
           test -s android/app/src/main/res/drawable-nodpi/mauricio_icon_foreground.png
+          test -s android/app/src/main/res/drawable-nodpi/mauricio_icon_background.png
           test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           test -s biometric-bridge.js
           test -s prepare-icons.py
