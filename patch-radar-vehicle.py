@@ -91,20 +91,11 @@ replace_once(
 "tx.forEach(function(t){if(t.t==='r')income+=t.v;else{expense+=t.v;var category=expenseCategory(t);by[category]=(by[category]||0)+t.v}});",
 "total de despesas dos relatórios"
 )
-replace_once(
-"var ic=t.t==='r'?'💰':(CATS[t.c]||CATS.Outros)[0],d=t.d.split('-');",
-"var cat=t.t==='r'?t.c:expenseCategory(t),ic=t.t==='r'?'💰':(CATS[cat]||CATS.Outros)[0],d=t.d.split('-');",
-"ícone dos lançamentos"
-)
-replace_once("esc(t.n||t.c)","esc(t.n||cat)","descrição dos lançamentos")
-replace_once("'+t.c+' · '+d[2]", "'+esc(cat)+' · '+d[2]", "categoria dos lançamentos")
-replace_once(
-"(CATS[t.c]||CATS.Outros)[0]",
-"(CATS[expenseCategory(t)]||CATS.Outros)[0]",
-"ícone dos relatórios recentes"
-)
-replace_once("esc(t.n||t.c)","esc(t.n||expenseCategory(t))","descrição dos relatórios recentes")
-replace_once("esc(t.c)+' · '+d[2]", "esc(expenseCategory(t))+' · '+d[2]", "categoria dos relatórios recentes")
+# Normaliza categoria de veículo nas listas e nos relatórios, inclusive registros antigos.
+html = html.replace("(CATS[t.c]||CATS.Outros)[0]", "(CATS[expenseCategory(t)]||CATS.Outros)[0]")
+html = html.replace("esc(t.n||t.c)", "esc(t.n||expenseCategory(t))")
+html = html.replace("'+t.c+' · '+d[2]", "'+expenseCategory(t)+' · '+d[2]")
+html = html.replace("esc(t.c)+' · '+d[2]", "esc(expenseCategory(t))+' · '+d[2]")
 
 replace_once(
 "var list=type==='d'?Object.keys(CATS):RC;",
