@@ -73,13 +73,16 @@ jobs:
           sed -i 's/minSdkVersion = .*/minSdkVersion = 23/' android/variables.gradle
           python -m pip install Pillow
           python prepare-icons.py
+          # Mantém a arte original como ícone bitmap do app, evitando o adaptive icon padrão do sistema.
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
 
       - name: Verificar recursos Android
         run: |
           test -s www/index.html
           test -s www/biometric-bridge.js
           test -s android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
-          grep -q 'Maurício Finanças' android/app/src/main/AndroidManifest.xml
+          grep -R -q 'Maurício Finanças' android/app/src/main/res/values
+          grep -q '@mipmap/ic_launcher' android/app/src/main/AndroidManifest.xml
 
       - name: Compilar APK
         working-directory: android
