@@ -1,4 +1,4 @@
-# Workflow oficial de compilação do Maurício Finanças v4
+# Workflow oficial de compilação do Maurício Finanças v6
 name: Build APK Maurício Finanças
 
 on:
@@ -6,7 +6,7 @@ on:
   push:
     branches: [main, master]
     paths:
-      - 'Mauricio_Financas_Meu_Carro_Moto_v4.zip'
+      - 'Mauricio_Financas_visual_aprovado_v6.zip'
       - '.github/workflows/build-apk.yml'
 
 jobs:
@@ -15,15 +15,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Extrair projeto v4
+      - name: Extrair projeto v6
         run: |
           mkdir -p appsrc
-          unzip -o Mauricio_Financas_Meu_Carro_Moto_v4.zip -d appsrc
+          unzip -o Mauricio_Financas_visual_aprovado_v6.zip -d appsrc
           cp appsrc/mauricio-financas-nome-fixo.html .
           cp appsrc/biometric-bridge.js .
           cp appsrc/prepare-icons.py .
           mkdir -p assets
-          cp appsrc/assets/icon.png assets/ 2>/dev/null || cp appsrc/assets/icon.jpg assets/
+          cp appsrc/assets/icon.png assets/
 
       - uses: actions/setup-node@v4
         with:
@@ -52,7 +52,7 @@ jobs:
       - name: Verificar arquivos essenciais
         run: |
           test -s mauricio-financas-nome-fixo.html
-          test -s assets/icon.png || test -s assets/icon.jpg
+          test -s assets/icon.png
           test -s biometric-bridge.js
           test -s prepare-icons.py
 
@@ -64,5 +64,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: mauricio-financas-apk
+          name: mauricio-financas-v6-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
