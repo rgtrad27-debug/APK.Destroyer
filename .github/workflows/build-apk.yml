@@ -1,5 +1,5 @@
-# Workflow oficial de compilação do Maurício Finanças v6 com ícone aprovado
-name: Build APK Maurício Finanças
+# Workflow oficial de compilação do Minhas Finanças v6 com ícone aprovado
+name: Build APK Minhas Finanças
 
 on:
   workflow_dispatch:
@@ -29,6 +29,15 @@ jobs:
       - name: Personalizar cadastro e nome do usuário
         run: |
           python patch-user-profile.py mauricio-financas-nome-fixo.html
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("mauricio-financas-nome-fixo.html")
+          s = p.read_text(encoding="utf-8")
+          for old in ("Maurício Finanças", "Mauricio Financas", "Maurício Financas", "Mauricio Finanças"):
+              s = s.replace(old, "Minhas Finanças")
+          p.write_text(s, encoding="utf-8")
+          print("Marca fixa substituída por Minhas Finanças.")
+          PY
 
       - uses: actions/setup-node@v4
         with:
@@ -48,7 +57,7 @@ jobs:
           cp icon-financas-3d.svg www/
           npx esbuild biometric-bridge.js --bundle --format=iife --outfile=www/biometric-bridge.js
           sed -i 's#</head>#<script src="biometric-bridge.js"></script></head>#' www/index.html
-          npx cap init "Maurício Finanças" com.mauricio.financas --web-dir=www
+          npx cap init "Minhas Finanças" com.mauricio.financas --web-dir=www
           npx cap add android
           npx cap sync android
           sed -i 's/minSdkVersion = .*/minSdkVersion = 23/' android/variables.gradle
@@ -108,6 +117,8 @@ jobs:
           test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           grep -q 'id="userName"' mauricio-financas-nome-fixo.html
           grep -q 'id="displayName"' mauricio-financas-nome-fixo.html
+          grep -q 'Minhas Finanças' mauricio-financas-nome-fixo.html
+          ! grep -q 'Maurício Finanças' mauricio-financas-nome-fixo.html
           test -s www/icon-financas-3d.svg
           test -s biometric-bridge.js
           test -s prepare-icons.py
@@ -120,5 +131,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: mauricio-financas-perfil-personalizado-3d-apk
+          name: minhas-financas-perfil-personalizado-3d-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
