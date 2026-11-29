@@ -1,0 +1,93 @@
+name: Build APK Maurício Finanças
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - 'Mauricio_Financas_visual_aprovado_v6_icone_corrigido.zip'
+      - 'patch-mauricio-radar-vehicle.py'
+      - 'radar-function.js'
+      - '.github/workflows/build-mauricio-financas.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extrair versão original do Maurício Finanças
+        run: |
+          mkdir -p appsrc assets
+          unzip -o Mauricio_Financas_visual_aprovado_v6_icone_corrigido.zip -d appsrc
+          cp appsrc/mauricio-financas-nome-fixo.html .
+          cp appsrc/biometric-bridge.js .
+          cp appsrc/prepare-icons.py .
+          cp appsrc/assets/icon.png assets/icon.png
+
+      - name: Aplicar radar dinâmico e Carro/Moto
+        run: |
+          python patch-mauricio-radar-vehicle.py mauricio-financas-nome-fixo.html
+          python - <<'PY'
+          from pathlib import Path
+          s=Path("mauricio-financas-nome-fixo.html").read_text(encoding="utf-8")
+          js=s.split("<script>",1)[1].split("</script>",1)[0]
+          Path("app-check.js").write_text(js,encoding="utf-8")
+          assert "<title>Maurício Finanças</title>" in s
+          assert "Olá, Maurício" in s
+          assert "mauricio_fin_v1" in s
+          assert "Radar dinâmico das despesas registradas" in s
+          assert "function expenseCategory(t)" in s
+          assert "'Carro/Moto':['🚗','#ff9ff3']" in s
+          assert "c:'Automóvel'" not in s
+          assert 'id="userName"' not in s
+          assert "S.name" not in s
+          assert "NativeBiometricAuth.authenticate" in s
+          print("Verificações do código Maurício Finanças aprovadas.")
+          PY
+          node --check app-check.js
+          test -s assets/icon.png
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Criar projeto Android com biometria
+        run: |
+          npm init -y
+          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @aparajita/capacitor-biometric-auth@9.1.2 esbuild
+          mkdir -p www
+          cp mauricio-financas-nome-fixo.html www/index.html
+          npx esbuild biometric-bridge.js --bundle --format=iife --outfile=www/biometric-bridge.js
+          if ! grep -q 'src="biometric-bridge.js"' www/index.html; then
+            sed -i 's#</head>#<script src="biometric-bridge.js"></script></head>#' www/index.html
+          fi
+          npx cap init "Maurício Finanças" com.mauricio.financas --web-dir=www
+          npx cap add android
+          npx cap sync android
+          sed -i 's/minSdkVersion = .*/minSdkVersion = 23/' android/variables.gradle
+          python -m pip install Pillow
+          python prepare-icons.py
+
+      - name: Verificar recursos Android
+        run: |
+          test -s www/index.html
+          test -s www/biometric-bridge.js
+          test -s android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          grep -q 'Maurício Finanças' android/app/src/main/AndroidManifest.xml
+
+      - name: Compilar APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mauricio-financas-radar-carromoto-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
