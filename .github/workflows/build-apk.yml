@@ -24,19 +24,11 @@ jobs:
           cp appsrc/prepare-icons.py .
           mkdir -p assets
           cp appsrc/assets/icon.png assets/
+          cp assets/icon-financas-3d.svg .
 
-      - name: Inspecionar cadastro e identificação do usuário
+      - name: Personalizar cadastro e nome do usuário
         run: |
-          python - <<'PY'
-          from pathlib import Path
-          p=Path("mauricio-financas-nome-fixo.html")
-          s=p.read_text(encoding="utf-8")
-          lines=s.splitlines()
-          for a,b in ((88,110),(140,185),(380,395)):
-              print(f"--- TRECHO {a+1}-{b} ---")
-              for i in range(a,min(b,len(lines))):
-                  print(f"CODIGO {i+1}: {lines[i]}")
-          PY
+          python patch-user-profile.py mauricio-financas-nome-fixo.html
 
       - uses: actions/setup-node@v4
         with:
@@ -53,13 +45,16 @@ jobs:
           npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @aparajita/capacitor-biometric-auth@9.1.2 esbuild
           mkdir -p www
           cp mauricio-financas-nome-fixo.html www/index.html
+          cp icon-financas-3d.svg www/
           npx esbuild biometric-bridge.js --bundle --format=iife --outfile=www/biometric-bridge.js
           sed -i 's#</head>#<script src="biometric-bridge.js"></script></head>#' www/index.html
           npx cap init "Maurício Finanças" com.mauricio.financas --web-dir=www
           npx cap add android
           npx cap sync android
           sed -i 's/minSdkVersion = .*/minSdkVersion = 23/' android/variables.gradle
-          python -m pip install Pillow
+          python -m pip install Pillow cairosvg
+          cairosvg --version || true
+          python -c "import cairosvg; cairosvg.svg2png(url='icon-financas-3d.svg', write_to='assets/icon.png', output_width=1024, output_height=1024)"
           # Substitui o gerador simples por ícones adaptativos Android 8+.
           # A arte original permanece intacta; apenas é centralizada na área segura.
           cat > prepare-icons.py <<'PY'
@@ -111,6 +106,9 @@ jobs:
           test -s android/app/src/main/res/drawable-nodpi/mauricio_icon_foreground.png
           test -s android/app/src/main/res/drawable-nodpi/mauricio_icon_background.png
           test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          grep -q 'id="userName"' mauricio-financas-nome-fixo.html
+          grep -q 'id="displayName"' mauricio-financas-nome-fixo.html
+          test -s www/icon-financas-3d.svg
           test -s biometric-bridge.js
           test -s prepare-icons.py
 
@@ -122,5 +120,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: mauricio-financas-v6-icone-corrigido-apk
+          name: mauricio-financas-perfil-personalizado-3d-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
