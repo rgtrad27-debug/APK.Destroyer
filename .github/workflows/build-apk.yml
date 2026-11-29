@@ -81,8 +81,8 @@ jobs:
           values = res / "values"
           values.mkdir(parents=True, exist_ok=True)
           (values/"mauricio_icon_colors.xml").write_text(
-              '<?xml version="1.0" encoding="utf-8"?>\\n'
-              '<resources><color name="mauricio_icon_background">#003F3B</color></resources>\\n',
+              '<?xml version="1.0" encoding="utf-8"?>' + chr(10) +
+              '<resources><color name="mauricio_icon_background">#003F3B</color></resources>' + chr(10),
               encoding="utf-8")
 
           adaptive = res / "mipmap-anydpi-v26"
