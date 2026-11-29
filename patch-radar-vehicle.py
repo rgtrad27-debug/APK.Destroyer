@@ -54,9 +54,8 @@ radar = r'''function radar(by,tot){
   }
   var rawMax=Math.max.apply(null,entries.map(function(e){return e.value}));
   var power=Math.pow(10,Math.floor(Math.log(rawMax)/Math.LN10));
-  var fraction=rawMax/power;
-  var step=fraction<=1?1:fraction<=2?2:fraction<=5?5:10;
-  var scale=step*power;
+  var step=power/10;
+  var scale=Math.ceil(rawMax/step)*step;
   var cx=160,cy=128,R=88,n=entries.length;
   function point(i,r){var a=-Math.PI/2+i*2*Math.PI/n;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r]}
   var vals=entries.map(function(e,i){return point(i,Math.max(5,R*e.value/scale))});
