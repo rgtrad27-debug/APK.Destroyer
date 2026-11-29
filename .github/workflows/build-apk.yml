@@ -7,6 +7,7 @@ on:
     branches: [main, master]
     paths:
       - 'Mauricio_Financas_visual_aprovado_v6_icone_corrigido.zip'
+      - 'patch-radar-vehicle.py'
       - '.github/workflows/build-apk.yml'
 
 jobs:
@@ -29,6 +30,7 @@ jobs:
       - name: Personalizar cadastro e nome do usuário
         run: |
           python patch-user-profile.py mauricio-financas-nome-fixo.html
+          python patch-radar-vehicle.py mauricio-financas-nome-fixo.html
           python - <<'PY'
           from pathlib import Path
           p = Path("mauricio-financas-nome-fixo.html")
@@ -118,6 +120,10 @@ jobs:
           grep -q 'id="userName"' mauricio-financas-nome-fixo.html
           grep -q 'id="displayName"' mauricio-financas-nome-fixo.html
           grep -q 'Minhas Finanças' mauricio-financas-nome-fixo.html
+          grep -q 'function expenseCategory(t)' mauricio-financas-nome-fixo.html
+          grep -q 'Radar dinâmico das despesas registradas' mauricio-financas-nome-fixo.html
+          grep -q "'Carro/Moto'" mauricio-financas-nome-fixo.html
+          ! grep -q "Automóvel:\\['🚗'" mauricio-financas-nome-fixo.html
           ! grep -q 'Maurício Finanças' mauricio-financas-nome-fixo.html
           test -s www/icon-financas-3d.svg
           test -s biometric-bridge.js
@@ -131,5 +137,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: minhas-financas-perfil-personalizado-3d-apk
+          name: minhas-financas-radar-carromoto-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
