@@ -1,0 +1,67 @@
+name: Build APK Maurício Finanças
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - 'Mauricio_Financas_Meu_Carro_Moto_v4.zip'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extrair projeto v4
+        run: |
+          mkdir -p appsrc
+          unzip -o Mauricio_Financas_Meu_Carro_Moto_v4.zip -d appsrc
+          cp appsrc/mauricio-financas-nome-fixo.html .
+          cp appsrc/biometric-bridge.js .
+          cp appsrc/prepare-icons.py .
+          mkdir -p assets
+          cp appsrc/assets/icon.png assets/ 2>/dev/null || cp appsrc/assets/icon.jpg assets/
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Criar projeto Capacitor
+        run: |
+          npm init -y
+          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @aparajita/capacitor-biometric-auth@9.1.2 esbuild
+          mkdir -p www
+          cp mauricio-financas-nome-fixo.html www/index.html
+          npx esbuild biometric-bridge.js --bundle --format=iife --outfile=www/biometric-bridge.js
+          sed -i 's#</head>#<script src="biometric-bridge.js"></script></head>#' www/index.html
+          npx cap init "Maurício Finanças" com.mauricio.financas --web-dir=www
+          npx cap add android
+          npx cap sync android
+          sed -i 's/minSdkVersion = .*/minSdkVersion = 23/' android/variables.gradle
+          python -m pip install Pillow
+          python prepare-icons.py
+
+      - name: Verificar arquivos essenciais
+        run: |
+          test -s mauricio-financas-nome-fixo.html
+          test -s assets/icon.png || test -s assets/icon.jpg
+          test -s biometric-bridge.js
+          test -s prepare-icons.py
+
+      - name: Compilar APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mauricio-financas-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
