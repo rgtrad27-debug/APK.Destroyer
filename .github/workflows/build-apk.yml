@@ -1,4 +1,4 @@
-# Workflow oficial de compilação do Maurício Finanças v6
+# Workflow oficial de compilação do Maurício Finanças v6 com ícone aprovado
 name: Build APK Maurício Finanças
 
 on:
@@ -6,7 +6,7 @@ on:
   push:
     branches: [main, master]
     paths:
-      - 'Mauricio_Financas_visual_aprovado_v6.zip'
+      - 'Mauricio_Financas_visual_aprovado_v6_icone_corrigido.zip'
       - '.github/workflows/build-apk.yml'
 
 jobs:
@@ -18,7 +18,7 @@ jobs:
       - name: Extrair projeto v6
         run: |
           mkdir -p appsrc
-          unzip -o Mauricio_Financas_visual_aprovado_v6.zip -d appsrc
+          unzip -o Mauricio_Financas_visual_aprovado_v6_icone_corrigido.zip -d appsrc
           cp appsrc/mauricio-financas-nome-fixo.html .
           cp appsrc/biometric-bridge.js .
           cp appsrc/prepare-icons.py .
@@ -64,5 +64,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: mauricio-financas-v6-apk
+          name: mauricio-financas-v6-icone-corrigido-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
