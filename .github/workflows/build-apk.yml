@@ -1,3 +1,4 @@
+# Workflow oficial de compilação do Maurício Finanças v4
 name: Build APK Maurício Finanças
 
 on:
